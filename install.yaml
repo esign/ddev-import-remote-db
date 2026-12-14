@@ -1,7 +1,14 @@
 name: import-remote-db
 
-project_files:
-  - docker-compose.import-remote-db.yaml
+# Earlier versions shipped an idle utility container that nothing used.
+# Remove its compose file from projects upgrading from such a version.
+pre_install_actions:
+  - |
+    #ddev-description:Remove the unused import-remote-db container
+    f="${DDEV_APPROOT}/.ddev/docker-compose.import-remote-db.yaml"
+    if [ -f "$f" ] && grep -q '#ddev-generated' "$f"; then
+      rm -f "$f"
+    fi
 
 global_files:
   - commands/host/import-remote-db
