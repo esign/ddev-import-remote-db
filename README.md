@@ -114,26 +114,6 @@ ddev import-remote-db-1pw 0198f64f-5ac6-79a5-8238-750890b87ce5 --target-db db1
 | ------- | ----------- |
 | `ddev import-remote-db` | Import a remote MySQL database using direct or SSH connection |
 | `ddev import-remote-db-1pw` | Import a remote MySQL database using credentials from 1Password |
-| `ddev describe` | View service status and used ports for Import Remote Db |
-| `ddev logs -s import-remote-db` | Check Import Remote Db logs |
-
-## Advanced Customization
-
-To change the Docker image:
-
-```bash
-ddev dotenv set .ddev/.env.import-remote-db --import-remote-db-docker-image="ddev/ddev-utilities:latest"
-ddev add-on get esign/ddev-import-remote-db
-ddev restart
-```
-
-Make sure to commit the `.ddev/.env.import-remote-db` file to version control.
-
-All customization options (use with caution):
-
-| Variable | Flag | Default |
-| -------- | ---- | ------- |
-| `IMPORT_REMOTE_DB_DOCKER_IMAGE` | `--import-remote-db-docker-image` | `ddev/ddev-utilities:latest` |
 
 ## Credits
 
