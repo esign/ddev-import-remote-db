@@ -10,6 +10,15 @@ pre_install_actions:
       rm -f "$f"
     fi
 
+# The add-on only installs global commands, so the manifest DDEV writes into
+# the project has nothing worth committing. Keep it out of git.
+post_install_actions:
+  - |
+    #ddev-description:Keep the add-on manifest out of git
+    d="${DDEV_APPROOT}/.ddev/addon-metadata/import-remote-db"
+    mkdir -p "$d"
+    printf '#ddev-generated\n*\n' > "$d/.gitignore"
+
 global_files:
   - commands/host/import-remote-db
   - commands/host/import-remote-db-1pw
