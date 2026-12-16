@@ -2,11 +2,13 @@
 
 # #ddev-generated: If you want to edit and own this file, remove this line.
 # Description: Import a remote MySQL database into DDEV using 1Password
-# Usage: ddev import-remote-db-1pw <1pw-item-uuid> [--target-db <target_db>]
-# Example: ddev import-remote-db-1pw 0198f64f-5ac6-79a5-8238-750890b87ce5 --target-db db
+# Usage: ddev import-remote-db-1pw <1pw-item-uuid> [--target-db <target_db>] [--ssh|--no-ssh] [--force]
+# Example: ddev import-remote-db-1pw 0198f64f-5ac6-79a5-8238-750890b87ce5 --target-db db --ssh --force
 
 # Default values
 TARGET_DB="db"
+SSH_MODE="auto"
+FORCE=false
 
 # Parse flags
 while [[ $# -gt 0 ]]; do
@@ -16,14 +18,26 @@ while [[ $# -gt 0 ]]; do
       TARGET_DB="$2"
       shift; shift
       ;;
+    --ssh)
+      SSH_MODE="yes"
+      shift
+      ;;
+    --no-ssh)
+      SSH_MODE="no"
+      shift
+      ;;
+    --force)
+      FORCE=true
+      shift
+      ;;
     -h|--help)
-      echo "Usage: $0 <1pw-item-uuid> [--target-db <target_db>]"
-      echo "Example: $0 0198f64f-5ac6-79a5-8238-750890b87ce5 --target-db db"
+      echo "Usage: $0 <1pw-item-uuid> [--target-db <target_db>] [--ssh|--no-ssh] [--force]"
+      echo "Example: $0 0198f64f-5ac6-79a5-8238-750890b87ce5 --target-db db --ssh --force"
       exit 0
       ;;
     -*)
       echo "Unknown option: $1"
-      echo "Usage: $0 <1pw-item-uuid> [--target-db <target_db>]"
+      echo "Usage: $0 <1pw-item-uuid> [--target-db <target_db>] [--ssh|--no-ssh] [--force]"
       exit 1
       ;;
     *)
@@ -62,9 +76,6 @@ if [[ $? -eq 1 ]]; then
   exit 1
 fi
 
-# check if ssh is required
-read -p "Is SSH required? (y/n): " SSH_REQUIRED
-
 # Helper function to extract a field from the JSON, trying multiple possible keys
 get_field() {
   local json="$1"
@@ -86,13 +97,30 @@ DB=$(get_field "$ITEM_JSON" database DB_DATABASE)
 SSH_HOST=$(get_field "$ITEM_JSON" SSH_HOST)
 SSH_USER=$(get_field "$ITEM_JSON" SSH_USER)
 
-if [[ "$SSH_REQUIRED" =~ ^[Yy]$ ]]; then
+# Determine whether SSH is required: --ssh/--no-ssh override, otherwise
+# auto-detect from whether the 1Password item has an SSH_HOST field.
+case "$SSH_MODE" in
+  yes) SSH_REQUIRED=y ;;
+  no) SSH_REQUIRED=n ;;
+  auto)
+    if [[ -n "$SSH_HOST" ]]; then
+      SSH_REQUIRED=y
+    else
+      SSH_REQUIRED=n
+    fi
+    ;;
+esac
+
+if [[ "$SSH_REQUIRED" == "y" ]]; then
   if [[ -z "$SSH_HOST" ]]; then
     read -p "Enter SSH host: " SSH_HOST
   fi
   if [[ -z "$SSH_USER" ]]; then
     read -p "Enter SSH user: " SSH_USER
   fi
+else
+  SSH_HOST=""
+  SSH_USER=""
 fi
 
 # Fallback to default port if not set
@@ -106,5 +134,10 @@ if [[ -z "$USER" || -z "$PASS" || -z "$DB" || -z "$HOST" ]]; then
   exit 1
 fi
 
-ddev import-remote-db --host "$HOST" --user "$USER" --database "$DB" --port "$PORT" --ssh-host "$SSH_HOST" --ssh-user "$SSH_USER" --password "$PASS" --target-db "$TARGET_DB"
+FORCE_FLAG=()
+if [[ "$FORCE" == true ]]; then
+  FORCE_FLAG=(--force)
+fi
+
+ddev import-remote-db --host "$HOST" --user "$USER" --database "$DB" --port "$PORT" --ssh-host "$SSH_HOST" --ssh-user "$SSH_USER" --password "$PASS" --target-db "$TARGET_DB" "${FORCE_FLAG[@]}"
 ddev tableplus

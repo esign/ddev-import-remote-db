@@ -2,8 +2,8 @@
 
 ## #ddev-generated: If you want to edit and own this file, remove this line.
 # Description: Import a remote MySQL database into DDEV
-# Usage: ddev import-remote-db --host <host> --user <user> --database <database> [--port <port>] [--ssh-host <ssh_host>] [--ssh-user <ssh_user>] [--password <password>] [--target-db <target_db>]
-# Example: ddev import-remote-db --host db.example.com --user dbuser --database dbname --port 3307 --ssh-host ssh.example.com --ssh-user remoteuser --password mypass --target-db db
+# Usage: ddev import-remote-db --host <host> --user <user> --database <database> [--port <port>] [--ssh-host <ssh_host>] [--ssh-user <ssh_user>] [--password <password>] [--target-db <target_db>] [--force]
+# Example: ddev import-remote-db --host db.example.com --user dbuser --database dbname --port 3307 --ssh-host ssh.example.com --ssh-user remoteuser --password mypass --target-db db --force
 
 set -e
 
@@ -11,6 +11,7 @@ set -e
 # Default values
 PORT=3306
 TARGET_DB="db"
+FORCE=false
 
 # Parse flags
 while [[ $# -gt 0 ]]; do
@@ -48,13 +49,17 @@ while [[ $# -gt 0 ]]; do
       TARGET_DB="$2"
       shift; shift
       ;;
+    --force)
+      FORCE=true
+      shift
+      ;;
     -h|--help)
-      echo "Usage: $0 --host <host> --user <user> --database <database> [--port <port>] [--ssh-host <ssh_host>] [--ssh-user <ssh_user>] [--password <password>] [--target-db <target_db>]"
+      echo "Usage: $0 --host <host> --user <user> --database <database> [--port <port>] [--ssh-host <ssh_host>] [--ssh-user <ssh_user>] [--password <password>] [--target-db <target_db>] [--force]"
       exit 0
       ;;
     *)
       echo "Unknown option: $1"
-      echo "Usage: $0 --host <host> --user <user> --database <database> [--port <port>] [--ssh-host <ssh_host>] [--ssh-user <ssh_user>] [--password <password>] [--target-db <target_db>]"
+      echo "Usage: $0 --host <host> --user <user> --database <database> [--port <port>] [--ssh-host <ssh_host>] [--ssh-user <ssh_user>] [--password <password>] [--target-db <target_db>] [--force]"
       exit 1
       ;;
   esac
@@ -118,7 +123,7 @@ dump_and_clean() {
 
 echo
 
-if [ -f "$DUMP_FILE" ]; then
+if [ -f "$DUMP_FILE" ] && [ "$FORCE" != true ]; then
   # Show last modified timestamp (macOS/Linux)
   if stat -f "%Sm" -t "%Y-%m-%d %H:%M:%S" "$DUMP_FILE" >/dev/null 2>&1; then
     # macOS/BSD stat

@@ -27,7 +27,7 @@ After installation, make sure to commit the `.ddev` directory to version control
 #### Import a remote MySQL database
 
 ```bash
-ddev import-remote-db --host <host> --user <user> --database <database> [--port <port>] [--ssh-host <ssh_host>] [--ssh-user <ssh_user>] [--password <password>] [--target-db <target_db>]
+ddev import-remote-db --host <host> --user <user> --database <database> [--port <port>] [--ssh-host <ssh_host>] [--ssh-user <ssh_user>] [--password <password>] [--target-db <target_db>] [--force]
 ```
 
 **Flags:**
@@ -42,6 +42,7 @@ ddev import-remote-db --host <host> --user <user> --database <database> [--port 
 | `--ssh-user` | SSH username | No |
 | `--password` | MySQL password | No (will prompt if not provided) |
 | `--target-db` | Target DDEV database name (default: db) | No |
+| `--force` | Skip the "dump already exists" prompt and always create a fresh dump | No |
 
 **Examples:**
 
@@ -64,7 +65,7 @@ ddev import-remote-db --host db.example.com --user dbuser --database legacy_reco
 #### Import a remote MySQL database using 1Password
 
 ```bash
-ddev import-remote-db-1pw <1pw-item-uuid> [--target-db <target_db>]
+ddev import-remote-db-1pw <1pw-item-uuid> [--target-db <target_db>] [--ssh|--no-ssh] [--force]
 ```
 
 This command uses the [1Password CLI](https://developer.1password.com/docs/cli/get-started/) to securely fetch database credentials from your 1Password vault.
@@ -72,7 +73,7 @@ This command uses the [1Password CLI](https://developer.1password.com/docs/cli/g
 **Steps:**
 1. You will be prompted for the 1Password item UUID (or you can pass it as an argument).
 2. The script will fetch the database credentials and (optionally) SSH details from the 1Password item.
-3. You will be asked if SSH is required. If so, you can provide SSH host/user if not present in the item.
+3. SSH usage is auto-detected from whether the item has an `SSH_HOST` field, unless overridden with `--ssh` or `--no-ssh`. If SSH is required but the item has no SSH host/user, you'll be prompted for them.
 4. The script will run `ddev import-remote-db` with the fetched credentials.
 
 **Flags:**
@@ -80,6 +81,9 @@ This command uses the [1Password CLI](https://developer.1password.com/docs/cli/g
 | Flag | Description | Required |
 |------|-------------|----------|
 | `--target-db` | Target DDEV database name (default: db) | No |
+| `--ssh` | Force SSH tunneling on, regardless of the 1Password item's fields | No |
+| `--no-ssh` | Force SSH tunneling off, regardless of the 1Password item's fields | No |
+| `--force` | Skip the "dump already exists" prompt and always create a fresh dump | No |
 
 **1Password Item Fields:**
 

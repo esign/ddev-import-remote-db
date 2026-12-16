@@ -63,6 +63,17 @@ health_checks() {
   assert_output --partial "--target-db"
 }
 
+@test "import-remote-db command accepts --force flag" {
+  set -eu -o pipefail
+  run ddev add-on get "${DIR}"
+  assert_success
+  run ddev restart -y
+  assert_success
+  run ddev import-remote-db --help
+  assert_success
+  assert_output --partial "--force"
+}
+
 @test "import-remote-db-1pw command accepts --target-db flag" {
   set -eu -o pipefail
   run ddev add-on get "${DIR}"
@@ -72,6 +83,19 @@ health_checks() {
   run ddev import-remote-db-1pw --help
   assert_success
   assert_output --partial "--target-db"
+}
+
+@test "import-remote-db-1pw command accepts --ssh, --no-ssh and --force flags" {
+  set -eu -o pipefail
+  run ddev add-on get "${DIR}"
+  assert_success
+  run ddev restart -y
+  assert_success
+  run ddev import-remote-db-1pw --help
+  assert_success
+  assert_output --partial "--ssh"
+  assert_output --partial "--no-ssh"
+  assert_output --partial "--force"
 }
 
 teardown() {
